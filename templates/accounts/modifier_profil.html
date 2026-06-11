@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-pencil-square me-2"></i>Modifier mon profil</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        {% if messages %}
+                            {% for message in messages %}
+                                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                        
+                        <div class="row g-3">
+                            <!-- Nom -->
+                            <div class="col-md-6">
+                                <label for="{{ form.nom.id_for_label }}" class="form-label fw-bold">
+                                    Nom <span class="text-danger">*</span>
+                                </label>
+                                {{ form.nom }}
+                                {% if form.nom.errors %}
+                                    <div class="text-danger small mt-1">{{ form.nom.errors }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Prénom -->
+                            <div class="col-md-6">
+                                <label for="{{ form.prenom.id_for_label }}" class="form-label fw-bold">
+                                    Prénom <span class="text-danger">*</span>
+                                </label>
+                                {{ form.prenom }}
+                                {% if form.prenom.errors %}
+                                    <div class="text-danger small mt-1">{{ form.prenom.errors }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Filière -->
+                            <div class="col-md-6">
+                                <label for="{{ form.filiere.id_for_label }}" class="form-label fw-bold">
+                                    Filière <span class="text-danger">*</span>
+                                </label>
+                                {{ form.filiere }}
+                                {% if form.filiere.errors %}
+                                    <div class="text-danger small mt-1">{{ form.filiere.errors }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Niveau -->
+                            <div class="col-md-6">
+                                <label for="{{ form.niveau.id_for_label }}" class="form-label fw-bold">
+                                    Niveau <span class="text-danger">*</span>
+                                </label>
+                                {{ form.niveau }}
+                                {% if form.niveau.errors %}
+                                    <div class="text-danger small mt-1">{{ form.niveau.errors }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Canal de travail -->
+                            <div class="col-12">
+                                <label for="{{ form.format_preference.id_for_label }}" class="form-label fw-bold">
+                                    Canal de travail <span class="text-danger">*</span>
+                                </label>
+                                {{ form.format_preference }}
+                                {% if form.format_preference.errors %}
+                                    <div class="text-danger small mt-1">{{ form.format_preference.errors }}</div>
+                                {% endif %}
+                                <small class="text-muted">Choisissez votre canal de travail préféré</small>
+                            </div>
+                            
+                            <!-- Bio -->
+                            <div class="col-12">
+                                <label for="{{ form.bio.id_for_label }}" class="form-label fw-bold">
+                                    Biographie
+                                </label>
+                                {{ form.bio }}
+                                {% if form.bio.errors %}
+                                    <div class="text-danger small mt-1">{{ form.bio.errors }}</div>
+                                {% endif %}
+                                <small class="text-muted">Parlez un peu de vous, vos intérêts, vos objectifs...</small>
+                            </div>
+                            
+                            <!-- Photo de profil -->
+                            <div class="col-12">
+                                <label for="{{ form.photo_profil.id_for_label }}" class="form-label fw-bold">
+                                    Photo de profil
+                                </label>
+                                {% if user.photo_profil %}
+                                    <div class="mb-2">
+                                        <img src="{{ user.photo_profil.url }}" alt="Photo actuelle" 
+                                             class="rounded-circle" style="width: 100px; height: 100px; object-fit: cover;">
+                                        <p class="small text-muted mt-1">Photo actuelle</p>
+                                    </div>
+                                {% endif %}
+                                {{ form.photo_profil }}
+                                {% if form.photo_profil.errors %}
+                                    <div class="text-danger small mt-1">{{ form.photo_profil.errors }}</div>
+                                {% endif %}
+                                <small class="text-muted">Format accepté : JPG, PNG (max 2MB)</small>
+                            </div>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <!-- Points Forts -->
+                        <div class="col-12 mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-star-fill text-warning me-2"></i>Points Forts (Matières maîtrisées)
+                            </label>
+                            <div class="border rounded p-3" style="max-height: 250px; overflow-y: auto; background-color: #f8f9fa;">
+                                <div class="row g-2">
+                                    {% for competence in competences %}
+                                        <div class="col-md-6">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox"
+                                                       name="points_forts" value="{{ competence.id }}"
+                                                       id="force_{{ competence.id }}"
+                                                       {% if competence.id in user_forces %}checked{% endif %}>
+                                                <label class="form-check-label small" for="force_{{ competence.id }}">
+                                                    {{ competence.nom }}
+                                                </label>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <small class="text-muted">Faites défiler pour voir toutes les matières</small>
+                        </div>
+                        
+                        <!-- Points Faibles -->
+                        <div class="col-12 mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-exclamation-triangle-fill text-danger me-2"></i>Points Faibles (Matières à améliorer)
+                            </label>
+                            <div class="border rounded p-3" style="max-height: 250px; overflow-y: auto; background-color: #f8f9fa;">
+                                <div class="row g-2">
+                                    {% for competence in competences %}
+                                        <div class="col-md-6">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox"
+                                                       name="points_faibles" value="{{ competence.id }}"
+                                                       id="lacune_{{ competence.id }}"
+                                                       {% if competence.id in user_lacunes %}checked{% endif %}>
+                                                <label class="form-check-label small" for="lacune_{{ competence.id }}">
+                                                    {{ competence.nom }}
+                                                </label>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <small class="text-muted">Faites défiler pour voir toutes les matières</small>
+                        </div>
+                        
+                        <div class="d-flex gap-3 mt-4">
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="bi bi-check-circle me-2"></i>Enregistrer les modifications
+                            </button>
+                            <a href="{% url 'voir_profil' %}" class="btn btn-outline-secondary px-4">
+                                <i class="bi bi-x-circle me-2"></i>Annuler
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-select, .form-control {
+        border-radius: 8px;
+        border: 1px solid #dee2e6;
+        padding: 10px 15px;
+    }
+    .form-select:focus, .form-control:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+    }
+    textarea.form-control {
+        min-height: 120px;
+    }
+</style>
+{% endblock %}

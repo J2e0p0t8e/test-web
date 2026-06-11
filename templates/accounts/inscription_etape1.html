@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscription - Étape 1 - IFRI MentorLink</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css">
+    
+    <link rel="stylesheet" href="../../static/css/main.css">
+
+    <style>
+        .auth-wrapper {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 0;
+        }
+        .auth-card {
+            background: #ffffff;
+            border: 1px solid #edf2f7;
+            border-radius: 16px;
+            box-shadow: 0 15px 35px rgba(12, 26, 48, 0.04);
+            padding: 40px;
+            width: 100%;
+            max-width: 550px; /* Légèrement plus large pour les champs côte à côte */
+        }
+        /* Style des étapes du tunnel d'inscription (Steppers) */
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            background: #f8faff;
+            padding: 12px 20px;
+            border-radius: 50px;
+            border: 1px solid #edf2f7;
+        }
+        .step-dot {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: #e2e8f0;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+        .step-dot.active {
+            background-color: var(--primary-color);
+            color: #ffffff;
+            box-shadow: 0 4px 10px rgba(13, 110, 253, 0.2);
+        }
+        .step-line {
+            flex: 1;
+            height: 2px;
+            background-color: #e2e8f0;
+            margin: 0 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="auth-wrapper">
+            <div class="auth-card">
+                
+                <div class="text-center mb-4">
+                    <a href="../accueil.html" class="text-decoration-none d-inline-block mb-2">
+                        <h3 class="navbar-brand-custom m-0">
+                            <i class="bi bi-mortarboard-fill text-danger"></i> IFRI MentorLink
+                        </h3>
+                    </a>
+                    <h4 class="fw-bold text-dark mt-2">Créer un compte</h4>
+                    <p class="text-muted small">Commencez par renseigner vos informations d'identité civiles.</p>
+                </div>
+
+                <div class="step-indicator">
+                    <div class="step-dot active" title="Informations de base">1</div>
+                    <div class="step-line"></div>
+                    <div class="step-dot" title="Sécurité OTP">2</div>
+                    <div class="step-line"></div>
+                    <div class="step-dot" title="Choix du Cursus">3</div>
+                    <div class="step-line"></div>
+                    <div class="step-dot" title="Compétences & Matières">4</div>
+                    <div class="step-line"></div>
+                    <div class="step-dot" title="Profil & Options">5</div>
+                </div>
+
+                <form action="inscription_etape2.html" method="GET" novalidate>
+                    
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label for="lastName" class="form-label fw-semibold small text-secondary">Nom</label>
+                            <input type="text" id="lastName" name="nom" class="form-control form-focus-custom py-2" placeholder="Ex: DOSSOU" required>
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="firstName" class="form-label fw-semibold small text-secondary">Prénom</label>
+                            <input type="text" id="firstName" name="prenom" class="form-control form-focus-custom py-2" placeholder="Ex: Jean" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="studentEmail" class="form-label fw-semibold small text-secondary">Adresse Email de l'IFRI</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-envelope"></i></span>
+                            <input type="email" id="studentEmail" name="email" class="form-control border-start-0 form-focus-custom py-2" placeholder="jean.dossou@ifri-uac.bj" required>
+                        </div>
+                        <div class="form-text text-muted small" style="font-size: 0.78rem;">L'adresse email doit être unique et propre à votre domaine d'institut.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="studentPhone" class="form-label fw-semibold small text-secondary">Numéro de téléphone</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-telephone"></i></span>
+                            <input type="tel" id="studentPhone" name="telephone" class="form-control border-start-0 form-focus-custom py-2" placeholder="Ex: +229 01000000" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="studentPassword" class="form-label fw-semibold small text-secondary">Mot de passe</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-lock"></i></span>
+                            <input type="password" id="studentPassword" name="mot_de_passe" class="form-control border-start-0 form-focus-custom py-2" placeholder="Créer un mot de passe fort" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary-custom w-100 py-2.5 fw-bold mb-3">
+                        Continuer vers l'étape 2 <i class="bi bi-arrow-right ms-1"></i>
+                    </button>
+
+                    <div class="text-center mt-3">
+                        <p class="small text-muted mb-0">Déjà inscrit ? 
+                            <a href="connexion.html" class="text-decoration-none fw-bold text-primary">Se connecter</a>
+                        </p>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

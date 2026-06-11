@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Changer mon téléphone - IFRI MentorLink{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                <div class="text-center mb-4">
+                    <div class="bg-info-subtle rounded-circle mx-auto d-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="bi bi-telephone-fill text-info" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h3 class="fw-bold text-dark mb-2">Changer mon numéro de téléphone</h3>
+                    <p class="text-muted small mb-0">Mettez à jour votre numéro de téléphone</p>
+                </div>
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            <i class="bi bi-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% else %}info-circle{% endif %} me-2"></i>
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <form method="post" id="changePhoneForm">
+                    {% csrf_token %}
+                    
+                    <!-- Téléphone actuel (lecture seule) -->
+                    <div class="mb-3">
+                        <label for="current_phone" class="form-label fw-semibold">
+                            <i class="bi bi-telephone me-1"></i>Numéro actuel
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light">🇧🇯 +229</span>
+                            <input type="tel" class="form-control bg-light" id="current_phone" value="{{ user.telephone|slice:'4:' }}" readonly>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Nouveau téléphone -->
+                    <div class="mb-3">
+                        <label for="new_phone" class="form-label fw-semibold">
+                            <i class="bi bi-telephone-plus me-1"></i>Nouveau numéro
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">🇧🇯 +229</span>
+                            <input
+                                type="tel"
+                                class="form-control"
+                                id="new_phone"
+                                name="new_phone"
+                                required
+                                placeholder="01XXXXXXXX"
+                                maxlength="10"
+                                pattern="01[0-9]{8}"
+                            >
+                        </div>
+                        <small class="text-muted">Format imposé: 01XXXXXXXX (10 chiffres commençant par 01)</small>
+                    </div>
+
+                    <!-- Confirmation nouveau téléphone -->
+                    <div class="mb-4">
+                        <label for="confirm_phone" class="form-label fw-semibold">
+                            <i class="bi bi-shield-check me-1"></i>Confirmer le nouveau numéro
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">🇧🇯 +229</span>
+                            <input
+                                type="tel"
+                                class="form-control"
+                                id="confirm_phone"
+                                name="confirm_phone"
+                                required
+                                placeholder="01XXXXXXXX"
+                                maxlength="10"
+                                pattern="01[0-9]{8}"
+                            >
+                        </div>
+                        <small id="phone-match-message" class="text-muted"></small>
+                    </div>
+
+                    <!-- Boutons d'action -->
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-info" id="submitBtn">
+                            <i class="bi bi-check-circle me-1"></i>Changer mon numéro
+                        </button>
+                        <a href="{% url 'voir_profil_autre' user.id %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-1"></i>Retour au profil
+                        </a>
+                    </div>
+                </form>
+
+                <!-- Informations importantes -->
+                <div class="alert alert-info mt-4 mb-0">
+                    <h6 class="fw-bold mb-2">
+                        <i class="bi bi-info-circle me-1"></i>Important :
+                    </h6>
+                    <ul class="small mb-0 ps-3">
+                        <li>Format imposé: <strong>01XXXXXXXX</strong> (10 chiffres)</li>
+                        <li>Le numéro doit commencer par <strong>01</strong></li>
+                        <li>Le préfixe +229 (Bénin) est automatiquement ajouté</li>
+                        <li>Le numéro doit être unique dans le système</li>
+                        <li>Le changement est immédiat après validation</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Check phone match
+function checkPhoneMatch() {
+    const phone1 = document.getElementById('new_phone').value;
+    const phone2 = document.getElementById('confirm_phone').value;
+    const matchMessage = document.getElementById('phone-match-message');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    if (phone2.length > 0) {
+        if (phone1 === phone2) {
+            matchMessage.textContent = '✓ Les numéros correspondent';
+            matchMessage.className = 'text-success small';
+            submitBtn.disabled = false;
+        } else {
+            matchMessage.textContent = '✗ Les numéros ne correspondent pas';
+            matchMessage.className = 'text-danger small';
+            submitBtn.disabled = true;
+        }
+    } else {
+        matchMessage.textContent = '';
+        submitBtn.disabled = false;
+    }
+}
+
+// Validate Benin phone format (01XXXXXXXX)
+function validateBeninPhone(phone) {
+    // Must be exactly 10 digits starting with 01
+    const regex = /^01[0-9]{8}$/;
+    return regex.test(phone);
+}
+
+// Auto-format phone input (only digits, max 10)
+function formatPhoneInput(input) {
+    input.addEventListener('input', function(e) {
+        // Remove all non-digit characters
+        let value = this.value.replace(/\D/g, '');
+        
+        // Limit to 10 digits
+        if (value.length > 10) {
+            value = value.slice(0, 10);
+        }
+        
+        this.value = value;
+        checkPhoneMatch();
+    });
+}
+
+formatPhoneInput(document.getElementById('new_phone'));
+formatPhoneInput(document.getElementById('confirm_phone'));
+
+// Form validation
+document.getElementById('changePhoneForm').addEventListener('submit', function(e) {
+    const phone1 = document.getElementById('new_phone').value;
+    const phone2 = document.getElementById('confirm_phone').value;
+    const currentPhone = document.getElementById('current_phone').value;
+    
+    // Check if phones match
+    if (phone1 !== phone2) {
+        e.preventDefault();
+        alert('Les numéros ne correspondent pas !');
+        return false;
+    }
+    
+    // Check if different from current
+    if (phone1 === currentPhone) {
+        e.preventDefault();
+        alert('Le nouveau numéro doit être différent du numéro actuel !');
+        return false;
+    }
+    
+    // Validate Benin format
+    if (!validateBeninPhone(phone1)) {
+        e.preventDefault();
+        alert('Format invalide ! Le numéro doit commencer par 01 et contenir exactement 10 chiffres.\nExemple: 0160698085');
+        return false;
+    }
+});
+</script>
+{% endblock %}

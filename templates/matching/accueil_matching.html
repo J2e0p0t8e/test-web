@@ -1,0 +1,382 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Espace Matching - IFRI MentorLink{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 text-center">
+            <div class="mb-5">
+                <span class="badge bg-primary-subtle text-primary fw-bold px-4 py-2 rounded-pill mb-3 d-inline-block">
+                    <i class="bi bi-cpu-fill me-2"></i>Algorithme MentorLink v1.0
+                </span>
+                <h2 class="fw-bold text-dark mt-2">Trouvez votre binôme académique idéal</h2>
+                <p class="text-muted mx-auto" style="max-width: 550px;">
+                    Notre système analyse vos matières fortes, vos lacunes ainsi que vos horaires disponibles 
+                    pour vous mettre en relation avec l'étudiant parfait à l'IFRI.
+                </p>
+            </div>
+
+            <!-- Statistiques -->
+            <div class="row g-3 mb-5">
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+                        <h3 class="fw-bold text-primary mb-0">{{ mes_offres.count }}</h3>
+                        <p class="text-muted small mb-0">Mes offres</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+                        <h3 class="fw-bold text-warning mb-0">{{ invitations_en_attente }}</h3>
+                        <p class="text-muted small mb-0">En attente</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+                        <h3 class="fw-bold text-success mb-0">{{ relations_actives }}</h3>
+                        <p class="text-muted small mb-0">Relations actives</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formulaire de matching -->
+            <div class="card border-0 shadow-sm rounded-4 p-5 bg-white mb-4">
+                <form action="{% url 'resultats_matching' %}" method="GET" id="matchingForm">
+                    <div class="row justify-content-center mb-4">
+                        <div class="col-md-8 text-start">
+                            <label for="roleSelect" class="form-label fw-bold small text-secondary">
+                                Que recherchez-vous aujourd'hui ?
+                            </label>
+                            <select id="roleSelect" name="type_recherche" class="form-select py-2.5" required>
+                                <option value="mentor" selected>Je cherche un Mentor (Quelqu'un pour m'aider)</option>
+                                <option value="mentore">Je cherche un Mentoré (Quelqu'un à aider)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="py-4 position-relative">
+                        <!-- Zone de scan avec animation radar -->
+                        <div id="scanContainer" class="position-relative d-inline-block">
+                            <!-- Cercles de radar (cachés par défaut) -->
+                            <div id="radarCircles" class="position-absolute top-50 start-50 translate-middle" style="display: none; width: 300px; height: 300px;">
+                                <div class="radar-circle" style="width: 100px; height: 100px;"></div>
+                                <div class="radar-circle" style="width: 180px; height: 180px;"></div>
+                                <div class="radar-circle" style="width: 260px; height: 260px;"></div>
+                            </div>
+                            
+                            <!-- Ligne de scan rotative (cachée par défaut) -->
+                            <div id="radarSweep" class="position-absolute top-50 start-50 translate-middle" style="display: none;">
+                                <div class="radar-sweep-line"></div>
+                            </div>
+                            
+                            <!-- Ondes radar pulsantes (cachées par défaut) -->
+                            <div id="radarWaves" class="position-absolute top-50 start-50 translate-middle" style="display: none;">
+                                <div class="radar-wave"></div>
+                                <div class="radar-wave"></div>
+                                <div class="radar-wave"></div>
+                            </div>
+                            
+                            <!-- Bulles de profils détectés (cachées par défaut) -->
+                            <div id="profileBubbles" class="position-absolute top-50 start-50 translate-middle" style="display: none; width: 300px; height: 300px;">
+                                <div class="profile-bubble" style="--delay: 0.3s; --x: 80px; --y: -60px;">
+                                    <i class="bi bi-person-circle"></i>
+                                </div>
+                                <div class="profile-bubble" style="--delay: 0.6s; --x: -70px; --y: -80px;">
+                                    <i class="bi bi-person-circle"></i>
+                                </div>
+                                <div class="profile-bubble" style="--delay: 0.9s; --x: 90px; --y: 70px;">
+                                    <i class="bi bi-person-circle"></i>
+                                </div>
+                                <div class="profile-bubble" style="--delay: 1.2s; --x: -80px; --y: 60px;">
+                                    <i class="bi bi-person-circle"></i>
+                                </div>
+                                <div class="profile-bubble" style="--delay: 1.5s; --x: 0px; --y: -100px;">
+                                    <i class="bi bi-person-circle"></i>
+                                </div>
+                                <div class="profile-bubble" style="--delay: 1.8s; --x: 0px; --y: 100px;">
+                                    <i class="bi bi-person-circle"></i>
+                                </div>
+                            </div>
+                            
+                            <!-- Texte de statut du scan -->
+                            <div id="scanStatus" class="position-absolute top-50 start-50 translate-middle text-center" style="display: none; width: 200px; margin-top: 100px;">
+                                <div class="badge bg-primary text-white px-3 py-2">
+                                    <i class="bi bi-radar me-1"></i>
+                                    <span id="scanStatusText">Scan en cours...</span>
+                                </div>
+                            </div>
+                            
+                            <button type="button" id="scanButton" class="btn btn-primary-custom btn-lg rounded-circle p-0 shadow"
+                                    style="width: 140px; height: 140px; position: relative; z-index: 10; overflow: visible;">
+                                <!-- Radar SVG animé -->
+                                <svg width="70" height="70" viewBox="0 0 100 100" style="display: block; margin: auto;">
+                                    <!-- Cercles du radar -->
+                                    <circle cx="50" cy="50" r="45" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
+                                    <circle cx="50" cy="50" r="30" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
+                                    <circle cx="50" cy="50" r="15" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
+                                    
+                                    <!-- Lignes de grille -->
+                                    <line x1="50" y1="5" x2="50" y2="95" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+                                    <line x1="5" y1="50" x2="95" y2="50" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+                                    
+                                    <!-- Ligne de scan rotative -->
+                                    <g id="radarScanLine" style="transform-origin: 50px 50px;">
+                                        <line x1="50" y1="50" x2="50" y2="5" stroke="white" stroke-width="2" opacity="0.8"/>
+                                        <line x1="50" y1="50" x2="50" y2="5" stroke="white" stroke-width="4" opacity="0.3" stroke-linecap="round"/>
+                                    </g>
+                                    
+                                    <!-- Points de détection -->
+                                    <circle cx="65" cy="30" r="2.5" fill="white" opacity="0.9">
+                                        <animate attributeName="opacity" values="0.9;0.3;0.9" dur="1.5s" repeatCount="indefinite"/>
+                                    </circle>
+                                    <circle cx="35" cy="65" r="2.5" fill="white" opacity="0.9">
+                                        <animate attributeName="opacity" values="0.3;0.9;0.3" dur="1.5s" repeatCount="indefinite"/>
+                                    </circle>
+                                    <circle cx="70" cy="70" r="2.5" fill="white" opacity="0.9">
+                                        <animate attributeName="opacity" values="0.9;0.3;0.9" dur="2s" repeatCount="indefinite"/>
+                                    </circle>
+                                </svg>
+                            </button>
+                            
+                            <style>
+                                /* Animation de rotation du radar */
+                                #radarScanLine {
+                                    animation: radarRotate 3s linear infinite;
+                                }
+                                
+                                @keyframes radarRotate {
+                                    from {
+                                        transform: rotate(0deg);
+                                    }
+                                    to {
+                                        transform: rotate(360deg);
+                                    }
+                                }
+                                
+                                /* Effet hover sur le bouton */
+                                #scanButton:hover #radarScanLine {
+                                    animation-duration: 1.5s;
+                                }
+                                
+                                #scanButton:hover {
+                                    transform: scale(1.05);
+                                    transition: transform 0.3s ease;
+                                }
+                            </style>
+                        </div>
+                        <h5 class="fw-bold text-dark mt-4 mb-1">Lancer le scan intelligent</h5>
+                        <p class="text-muted small">Cliquez sur l'éclair pour analyser la base de données de l'institut.</p>
+                    </div>
+                </form>
+            </div>
+
+            <style>
+                /* Cercles de radar fixes */
+                .radar-circle {
+                    position: absolute;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%);
+                    border: 2px solid rgba(13, 110, 253, 0.2);
+                    border-radius: 50%;
+                    pointer-events: none;
+                }
+                
+                /* Ligne de scan rotative (effet sonar) */
+                .radar-sweep-line {
+                    position: absolute;
+                    top: 50%;
+                    left: 50%;
+                    width: 150px;
+                    height: 2px;
+                    background: linear-gradient(90deg,
+                        rgba(13, 110, 253, 0) 0%,
+                        rgba(13, 110, 253, 0.8) 50%,
+                        rgba(13, 110, 253, 0) 100%);
+                    transform-origin: left center;
+                    transform: translate(0, -50%);
+                    animation: radarSweep 2s linear infinite;
+                    box-shadow: 0 0 20px rgba(13, 110, 253, 0.6);
+                }
+                
+                @keyframes radarSweep {
+                    0% {
+                        transform: translate(0, -50%) rotate(0deg);
+                    }
+                    100% {
+                        transform: translate(0, -50%) rotate(360deg);
+                    }
+                }
+                
+                /* Animation des ondes radar pulsantes */
+                .radar-wave {
+                    position: absolute;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%);
+                    width: 140px;
+                    height: 140px;
+                    border: 3px solid #0d6efd;
+                    border-radius: 50%;
+                    opacity: 0;
+                    animation: radarPulse 2s ease-out infinite;
+                }
+                
+                .radar-wave:nth-child(2) {
+                    animation-delay: 0.6s;
+                }
+                
+                .radar-wave:nth-child(3) {
+                    animation-delay: 1.2s;
+                }
+                
+                @keyframes radarPulse {
+                    0% {
+                        transform: translate(-50%, -50%) scale(1);
+                        opacity: 0.8;
+                    }
+                    100% {
+                        transform: translate(-50%, -50%) scale(2.5);
+                        opacity: 0;
+                    }
+                }
+                
+                /* Animation des bulles de profils détectés */
+                .profile-bubble {
+                    position: absolute;
+                    top: 50%;
+                    left: 50%;
+                    width: 45px;
+                    height: 45px;
+                    background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+                    border-radius: 50%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    color: white;
+                    font-size: 1.3rem;
+                    opacity: 0;
+                    transform: translate(-50%, -50%);
+                    animation: bubbleDetect 3s ease-out infinite;
+                    animation-delay: var(--delay);
+                    box-shadow: 0 0 20px rgba(13, 110, 253, 0.6);
+                    border: 2px solid rgba(255, 255, 255, 0.3);
+                }
+                
+                @keyframes bubbleDetect {
+                    0% {
+                        opacity: 0;
+                        transform: translate(calc(-50% + var(--x) * 0), calc(-50% + var(--y) * 0)) scale(0);
+                    }
+                    20% {
+                        opacity: 1;
+                        transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1);
+                    }
+                    25% {
+                        transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1.2);
+                    }
+                    30% {
+                        transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1);
+                    }
+                    80% {
+                        opacity: 1;
+                        transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1);
+                    }
+                    100% {
+                        opacity: 0;
+                        transform: translate(calc(-50% + var(--x) * 1.1), calc(-50% + var(--y) * 1.1)) scale(0.3);
+                    }
+                }
+                
+                /* Animation du bouton pendant le scan */
+                .scanning {
+                    animation: buttonPulse 1s ease-in-out infinite;
+                }
+                
+                @keyframes buttonPulse {
+                    0%, 100% {
+                        transform: scale(1);
+                        box-shadow: 0 0 0 0 rgba(13, 110, 253, 0.7);
+                    }
+                    50% {
+                        transform: scale(1.05);
+                        box-shadow: 0 0 0 20px rgba(13, 110, 253, 0);
+                    }
+                }
+                
+                /* Animation du badge de statut */
+                #scanStatus .badge {
+                    animation: statusPulse 1.5s ease-in-out infinite;
+                }
+                
+                @keyframes statusPulse {
+                    0%, 100% {
+                        opacity: 1;
+                    }
+                    50% {
+                        opacity: 0.7;
+                    }
+                }
+            </style>
+
+            <script>
+                document.getElementById('scanButton').addEventListener('click', function() {
+                    const button = this;
+                    const radarWaves = document.getElementById('radarWaves');
+                    const profileBubbles = document.getElementById('profileBubbles');
+                    const form = document.getElementById('matchingForm');
+                    
+                    // Ajouter l'animation au bouton
+                    button.classList.add('scanning');
+                    
+                    // Afficher les ondes et les bulles
+                    radarWaves.style.display = 'block';
+                    profileBubbles.style.display = 'block';
+                    
+                    // Attendre 2.5 secondes puis soumettre le formulaire
+                    setTimeout(function() {
+                        form.submit();
+                    }, 2500);
+                });
+            </script>
+
+            <!-- Actions rapides -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <a href="{% url 'liste_offres' %}" class="card border-0 shadow-sm rounded-4 p-4 bg-white text-decoration-none h-100">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-primary-subtle rounded-circle p-3 me-3">
+                                <i class="bi bi-list-ul text-primary" style="font-size: 1.5rem;"></i>
+                            </div>
+                            <div class="text-start">
+                                <h6 class="fw-bold text-dark mb-1">Voir toutes les offres</h6>
+                                <p class="text-muted small mb-0">Parcourir les offres de mentorat</p>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-6">
+                    <a href="{% url 'mes_invitations' %}" class="card border-0 shadow-sm rounded-4 p-4 bg-white text-decoration-none h-100">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-warning-subtle rounded-circle p-3 me-3">
+                                <i class="bi bi-envelope-heart text-warning" style="font-size: 1.5rem;"></i>
+                            </div>
+                            <div class="text-start">
+                                <h6 class="fw-bold text-dark mb-1">Mes invitations</h6>
+                                <p class="text-muted small mb-0">Gérer mes demandes</p>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Informations -->
+            <div class="d-flex align-items-center justify-content-center gap-3 text-muted small">
+                <span><i class="bi bi-shield-lock-fill text-primary me-1"></i> Données sécurisées</span>
+                <span><i class="bi bi-people-fill text-primary me-1"></i> Exclusif communauté IFRI</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

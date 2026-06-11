@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Ajouter un témoignage - IFRI MentorLink{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        <div class="bg-primary-subtle rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
+                             style="width: 60px; height: 60px;">
+                            <i class="bi bi-chat-quote-fill text-primary" style="font-size: 1.8rem;"></i>
+                        </div>
+                        <h3 class="fw-bold text-dark">Partagez votre expérience</h3>
+                        <p class="text-muted small">Votre témoignage aidera d'autres étudiants</p>
+                    </div>
+
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="titre" class="form-label fw-semibold small">Titre du témoignage</label>
+                            <input type="text" name="titre" id="titre" class="form-control" 
+                                   placeholder="Ex: Une expérience enrichissante" required maxlength="200">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="contenu" class="form-label fw-semibold small">Votre témoignage</label>
+                            <textarea name="contenu" id="contenu" class="form-control" rows="6" 
+                                      placeholder="Partagez votre expérience de mentorat..." required></textarea>
+                            <div class="form-text">Minimum 50 caractères</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="mentor" class="form-label fw-semibold small">Mentor concerné</label>
+                            <select name="mentor" id="mentor" class="form-select" required>
+                                <option value="">-- Sélectionnez un mentor --</option>
+                                {% for mentor in mentors %}
+                                    <option value="{{ mentor.id }}">{{ mentor.prenom }} {{ mentor.nom }} - {{ mentor.get_filiere_display }}</option>
+                                {% endfor %}
+                            </select>
+                            {% if not mentors %}
+                                <div class="form-text text-danger">
+                                    <i class="bi bi-exclamation-triangle me-1"></i>
+                                    Vous devez avoir une relation de mentorat active pour laisser un témoignage.
+                                </div>
+                            {% else %}
+                                <div class="form-text">
+                                    Vous ne pouvez témoigner que pour vos mentors actuels.
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold small">Note</label>
+                            <div class="d-flex gap-2">
+                                {% for i in "12345" %}
+                                    <input type="radio" class="btn-check" name="note" id="note{{ i }}" value="{{ i }}" 
+                                           {% if i == "5" %}checked{% endif %} required>
+                                    <label class="btn btn-outline-warning" for="note{{ i }}">
+                                        <i class="bi bi-star-fill"></i> {{ i }}
+                                    </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info small">
+                            <i class="bi bi-info-circle me-2"></i>
+                            Votre témoignage sera soumis à validation avant publication.
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary-custom py-2.5 fw-bold">
+                                <i class="bi bi-send me-2"></i>Soumettre mon témoignage
+                            </button>
+                            <a href="{% url 'liste_temoignages' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-2"></i>Retour
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

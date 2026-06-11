@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Envoyer une invitation - IFRI MentorLink{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-5">
+                    <!-- En-tête -->
+                    <div class="text-center mb-4">
+                        <div class="bg-primary-subtle rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
+                             style="width: 60px; height: 60px;">
+                            <i class="bi bi-send-fill text-primary" style="font-size: 1.8rem;"></i>
+                        </div>
+                        <h3 class="fw-bold text-dark">Envoyer une invitation</h3>
+                        <p class="text-muted small">Demandez à ce mentor de vous accompagner</p>
+                    </div>
+
+                    <!-- Informations du mentor -->
+                    <div class="border rounded-3 p-3 mb-4 bg-light">
+                        <div class="d-flex align-items-center gap-3">
+                            {% if mentor.photo_profil %}
+                                <img src="{{ mentor.photo_profil.url }}" alt="{{ mentor.prenom }}" 
+                                     class="rounded-circle" style="width: 60px; height: 60px; object-fit: cover;">
+                            {% else %}
+                                <div class="bg-primary-subtle text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold" 
+                                     style="width: 60px; height: 60px; font-size: 1.5rem;">
+                                    {{ mentor.prenom.0 }}{{ mentor.nom.0 }}
+                                </div>
+                            {% endif %}
+                            <div>
+                                <h5 class="fw-bold text-dark mb-1">{{ mentor.prenom }} {{ mentor.nom }}</h5>
+                                <p class="text-muted small mb-0">
+                                    {{ mentor.get_filiere_display }} - {{ mentor.get_niveau_display }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Messages -->
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <!-- Formulaire -->
+                    <form method="POST">
+                        {% csrf_token %}
+                        
+                        <!-- Sélection de la compétence -->
+                        <div class="mb-3">
+                            <label for="competence" class="form-label fw-semibold small">
+                                Compétence souhaitée <span class="text-danger">*</span>
+                            </label>
+                            <select name="competence" id="competence" class="form-select" required {% if competence %}disabled{% endif %}>
+                                <option value="">-- Sélectionnez une matière --</option>
+                                {% for comp in competences %}
+                                    <option value="{{ comp.id }}" {% if competence and comp.id == competence.id %}selected{% endif %}>
+                                        {{ comp.nom }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            {% if competence %}
+                                <input type="hidden" name="competence" value="{{ competence.id }}">
+                                <div class="form-text text-success">
+                                    <i class="bi bi-check-circle me-1"></i>
+                                    Compétence présélectionnée depuis votre recherche
+                                </div>
+                            {% else %}
+                                <div class="form-text">
+                                    Choisissez la matière pour laquelle vous souhaitez être accompagné
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Message de motivation -->
+                        <div class="mb-4">
+                            <label for="message" class="form-label fw-semibold small">
+                                Message de motivation (optionnel)
+                            </label>
+                            <textarea name="message" id="message" class="form-control" rows="4" 
+                                      placeholder="Expliquez pourquoi vous souhaitez être accompagné par ce mentor..."></textarea>
+                            <div class="form-text">
+                                Un message personnalisé augmente vos chances d'acceptation
+                            </div>
+                        </div>
+
+                        <!-- Boutons -->
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary-custom py-2.5 fw-bold">
+                                <i class="bi bi-send me-2"></i>Envoyer l'invitation
+                            </button>
+                            <a href="{% url 'resultats_matching' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-2"></i>Retour aux résultats
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

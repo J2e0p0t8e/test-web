@@ -1,0 +1,220 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Offres et Demandes - IFRI MentorLink{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- En-tête -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+            <h2 class="fw-bold text-dark mb-2">Offres et Demandes d'aide</h2>
+            <p class="text-muted mb-0">Publiez ou consultez des offres de mentorat</p>
+        </div>
+        <button type="button" class="btn btn-primary-custom" data-bs-toggle="modal" data-bs-target="#publierModal">
+            <i class="bi bi-plus-circle me-2"></i>Publier une offre/demande
+        </button>
+    </div>
+
+    <!-- Modal de publication -->
+    <div class="modal fade" id="publierModal" tabindex="-1" aria-labelledby="publierModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold" id="publierModalLabel">Publier une offre ou demande</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form method="post" action="{% url 'creer_offre' %}">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Type</label>
+                            <div class="d-flex gap-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="type_offre" id="typeOffre" value="offre" required>
+                                    <label class="form-check-label" for="typeOffre">
+                                        <i class="bi bi-hand-thumbs-up text-success me-1"></i>Offre d'aide
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="type_offre" id="typeDemande" value="demande" required>
+                                    <label class="form-check-label" for="typeDemande">
+                                        <i class="bi bi-question-circle text-warning me-1"></i>Demande d'aide
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="competence" class="form-label fw-semibold">Compétence / Matière</label>
+                            <select name="competence" id="competence" class="form-select" required>
+                                <option value="">Sélectionnez une matière</option>
+                                {% for comp in competences %}
+                                    <option value="{{ comp.id }}">{{ comp.nom }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="format_session" class="form-label fw-semibold">Format</label>
+                            <select name="format_session" id="format_session" class="form-select" required>
+                                <option value="">Sélectionnez un format</option>
+                                <option value="presentiel">Présentiel</option>
+                                <option value="en_ligne">En ligne</option>
+                                <option value="les_deux">Les deux</option>
+                            </select>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary-custom">
+                                <i class="bi bi-send me-2"></i>Publier
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtres -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+            <form method="GET" class="row g-3">
+                <div class="col-md-4">
+                    <label for="type" class="form-label fw-semibold small">Type</label>
+                    <select name="type" id="type" class="form-select">
+                        <option value="">Tous</option>
+                        <option value="offre" {% if request.GET.type == 'offre' %}selected{% endif %}>Offres (Je peux aider)</option>
+                        <option value="demande" {% if request.GET.type == 'demande' %}selected{% endif %}>Demandes (J'ai besoin d'aide)</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="competence" class="form-label fw-semibold small">Compétence</label>
+                    <select name="competence" id="competence" class="form-select">
+                        <option value="">Toutes les matières</option>
+                        {% for comp in competences %}
+                            <option value="{{ comp.id }}" {% if request.GET.competence|stringformat:"s" == comp.id|stringformat:"s" %}selected{% endif %}>
+                                {{ comp.nom }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="format" class="form-label fw-semibold small">Format</label>
+                    <select name="format" id="format" class="form-select">
+                        <option value="">Tous les formats</option>
+                        <option value="presentiel" {% if request.GET.format == 'presentiel' %}selected{% endif %}>Présentiel</option>
+                        <option value="en_ligne" {% if request.GET.format == 'en_ligne' %}selected{% endif %}>En ligne</option>
+                        <option value="les_deux" {% if request.GET.format == 'les_deux' %}selected{% endif %}>Les deux</option>
+                    </select>
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary-custom">
+                        <i class="bi bi-search me-2"></i>Filtrer
+                    </button>
+                    <a href="{% url 'liste_offres' %}" class="btn btn-outline-secondary ms-2">
+                        <i class="bi bi-x-circle me-2"></i>Réinitialiser
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Liste des offres -->
+    {% if offres %}
+        <div class="row g-4">
+            {% for offre in offres %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card border-0 shadow-sm rounded-4 h-100">
+                        <div class="card-body p-4">
+                            <!-- Badge type -->
+                            <div class="mb-3">
+                                {% if offre.type_offre == 'offre' %}
+                                    <span class="badge bg-success-subtle text-success px-3 py-2">
+                                        <i class="bi bi-hand-thumbs-up me-1"></i>Offre d'aide
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-warning-subtle text-warning px-3 py-2">
+                                        <i class="bi bi-question-circle me-1"></i>Demande d'aide
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                            <!-- Compétence -->
+                            <h5 class="fw-bold text-dark mb-3">
+                                <i class="bi bi-book me-2 text-primary"></i>{{ offre.competence.nom }}
+                            </h5>
+
+                            <!-- Auteur -->
+                            <div class="d-flex align-items-center gap-3 mb-3 pb-3 border-bottom">
+                                {% if offre.utilisateur.photo_profil %}
+                                    <img src="{{ offre.utilisateur.photo_profil.url }}" alt="{{ offre.utilisateur.prenom }}" 
+                                         class="rounded-circle" style="width: 45px; height: 45px; object-fit: cover;">
+                                {% else %}
+                                    <div class="bg-primary-subtle text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold" 
+                                         style="width: 45px; height: 45px;">
+                                        {{ offre.utilisateur.prenom.0 }}{{ offre.utilisateur.nom.0 }}
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <h6 class="fw-bold text-dark mb-0 small">{{ offre.utilisateur.prenom }} {{ offre.utilisateur.nom }}</h6>
+                                    <small class="text-muted">{{ offre.utilisateur.get_filiere_display }} - {{ offre.utilisateur.get_niveau_display }}</small>
+                                </div>
+                            </div>
+
+                            <!-- Détails -->
+                            <div class="mb-3">
+                                <div class="d-flex align-items-center gap-2 mb-2">
+                                    <i class="bi bi-geo-alt text-muted"></i>
+                                    <small class="text-muted">
+                                        {% if offre.format_session == 'presentiel' %}
+                                            Présentiel uniquement
+                                        {% elif offre.format_session == 'en_ligne' %}
+                                            En ligne uniquement
+                                        {% else %}
+                                            Présentiel ou en ligne
+                                        {% endif %}
+                                    </small>
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="bi bi-calendar3 text-muted"></i>
+                                    <small class="text-muted">Publié le {{ offre.date_creation|date:"d/m/Y" }}</small>
+                                </div>
+                            </div>
+
+                            <!-- Actions -->
+                            <div class="d-grid gap-2">
+                                {% if offre.utilisateur != user %}
+                                    <a href="{% url 'envoyer_invitation_competence' offre.utilisateur.id offre.competence.id %}" class="btn btn-primary-custom btn-sm">
+                                        <i class="bi bi-send me-1"></i>Contacter
+                                    </a>
+                                {% else %}
+                                    <div class="d-flex gap-2">
+                                        <span class="badge bg-info-subtle text-info py-2 flex-grow-1">
+                                            <i class="bi bi-person-check me-1"></i>Votre publication
+                                        </span>
+                                        <form method="post" action="{% url 'supprimer_offre' offre.id %}" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette offre/demande ?');" class="d-inline">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-danger">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-5 text-center">
+                <i class="bi bi-inbox text-muted" style="font-size: 4rem;"></i>
+                <h4 class="fw-bold text-dark mt-3">Aucune offre trouvée</h4>
+                <p class="text-muted mb-4">Soyez le premier à publier une offre ou une demande d'aide !</p>
+                <a href="{% url 'creer_offre' %}" class="btn btn-primary-custom">
+                    <i class="bi bi-plus-circle me-2"></i>Publier maintenant
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

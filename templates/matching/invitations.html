@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mes invitations - IFRI MentorLink{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="mb-5">
+        <h2 class="fw-bold text-dark mb-2">Mes invitations</h2>
+        <p class="text-muted">Gérez vos demandes de mentorat</p>
+    </div>
+
+    <!-- Invitations reçues -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+            <h5 class="fw-bold text-dark mb-4">
+                <i class="bi bi-inbox-fill text-primary me-2"></i>
+                Invitations reçues
+                <span class="badge bg-primary ms-2">{{ invitations_recues|length }}</span>
+            </h5>
+
+            {% if invitations_recues %}
+                <div class="row g-3">
+                    {% for demande in invitations_recues %}
+                        <div class="col-12">
+                            <div class="border rounded-3 p-3 {% if demande.statut == 'en_attente' %}bg-light{% endif %}">
+                                <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                                    <div class="flex-grow-1">
+                                        <div class="d-flex align-items-center gap-3 mb-2">
+                                            {% if demande.mentore.photo_profil %}
+                                                <img src="{{ demande.mentore.photo_profil.url }}" alt="{{ demande.mentore.prenom }}" 
+                                                     class="rounded-circle" style="width: 50px; height: 50px; object-fit: cover;">
+                                            {% else %}
+                                                <div class="bg-primary-subtle text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold" 
+                                                     style="width: 50px; height: 50px;">
+                                                    {{ demande.mentore.prenom.0 }}{{ demande.mentore.nom.0 }}
+                                                </div>
+                                            {% endif %}
+                                            <div>
+                                                <h6 class="fw-bold text-dark mb-0">
+                                                    {{ demande.mentore.prenom }} {{ demande.mentore.nom }}
+                                                </h6>
+                                                <small class="text-muted">
+                                                    {{ demande.mentore.get_filiere_display }} - {{ demande.mentore.get_niveau_display }}
+                                                </small>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="mb-2">
+                                            <span class="badge bg-info-subtle text-info">
+                                                <i class="bi bi-book me-1"></i>{{ demande.competence.nom }}
+                                            </span>
+                                        </div>
+
+                                        {% if demande.message %}
+                                            <p class="text-muted small mb-2">
+                                                <i class="bi bi-chat-left-quote me-1"></i>
+                                                "{{ demande.message|truncatewords:20 }}"
+                                            </p>
+                                        {% endif %}
+
+                                        <small class="text-muted">
+                                            <i class="bi bi-calendar3 me-1"></i>
+                                            {{ demande.date_creation|date:"d/m/Y à H:i" }}
+                                        </small>
+                                    </div>
+
+                                    <div class="d-flex gap-2 align-items-center">
+                                        {% if demande.statut == 'en_attente' %}
+                                            <form method="POST" action="{% url 'repondre_invitation' demande.id %}" class="d-inline">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="action" value="accepter">
+                                                <button type="submit" class="btn btn-success btn-sm">
+                                                    <i class="bi bi-check-circle me-1"></i>Accepter
+                                                </button>
+                                            </form>
+                                            <form method="POST" action="{% url 'repondre_invitation' demande.id %}" class="d-inline">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="action" value="refuser">
+                                                <button type="submit" class="btn btn-outline-danger btn-sm">
+                                                    <i class="bi bi-x-circle me-1"></i>Refuser
+                                                </button>
+                                            </form>
+                                        {% elif demande.statut == 'acceptee' %}
+                                            <span class="badge bg-success px-3 py-2">
+                                                <i class="bi bi-check-circle-fill me-1"></i>Acceptée
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-danger px-3 py-2">
+                                                <i class="bi bi-x-circle-fill me-1"></i>Refusée
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-inbox text-muted" style="font-size: 4rem;"></i>
+                    <h5 class="fw-bold text-dark mt-3">Aucune invitation reçue</h5>
+                    <p class="text-muted">Vous n'avez pas encore reçu de demande de mentorat.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Invitations envoyées -->
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4">
+            <h5 class="fw-bold text-dark mb-4">
+                <i class="bi bi-send-fill text-warning me-2"></i>
+                Invitations envoyées
+                <span class="badge bg-warning ms-2">{{ invitations_envoyees|length }}</span>
+            </h5>
+
+            {% if invitations_envoyees %}
+                <div class="row g-3">
+                    {% for demande in invitations_envoyees %}
+                        <div class="col-12">
+                            <div class="border rounded-3 p-3">
+                                <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                                    <div class="flex-grow-1">
+                                        <div class="d-flex align-items-center gap-3 mb-2">
+                                            {% if demande.mentor.photo_profil %}
+                                                <img src="{{ demande.mentor.photo_profil.url }}" alt="{{ demande.mentor.prenom }}" 
+                                                     class="rounded-circle" style="width: 50px; height: 50px; object-fit: cover;">
+                                            {% else %}
+                                                <div class="bg-primary-subtle text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold" 
+                                                     style="width: 50px; height: 50px;">
+                                                    {{ demande.mentor.prenom.0 }}{{ demande.mentor.nom.0 }}
+                                                </div>
+                                            {% endif %}
+                                            <div>
+                                                <h6 class="fw-bold text-dark mb-0">
+                                                    {{ demande.mentor.prenom }} {{ demande.mentor.nom }}
+                                                </h6>
+                                                <small class="text-muted">
+                                                    {{ demande.mentor.get_filiere_display }} - {{ demande.mentor.get_niveau_display }}
+                                                </small>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="mb-2">
+                                            <span class="badge bg-info-subtle text-info">
+                                                <i class="bi bi-book me-1"></i>{{ demande.competence.nom }}
+                                            </span>
+                                        </div>
+
+                                        <small class="text-muted">
+                                            <i class="bi bi-calendar3 me-1"></i>
+                                            {{ demande.date_creation|date:"d/m/Y à H:i" }}
+                                        </small>
+                                    </div>
+
+                                    <div>
+                                        {% if demande.statut == 'en_attente' %}
+                                            <span class="badge bg-warning-subtle text-warning px-3 py-2">
+                                                <i class="bi bi-clock-history me-1"></i>En attente
+                                            </span>
+                                        {% elif demande.statut == 'acceptee' %}
+                                            <span class="badge bg-success px-3 py-2">
+                                                <i class="bi bi-check-circle-fill me-1"></i>Acceptée
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-danger px-3 py-2">
+                                                <i class="bi bi-x-circle-fill me-1"></i>Refusée
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-send text-muted" style="font-size: 4rem;"></i>
+                    <h5 class="fw-bold text-dark mt-3">Aucune invitation envoyée</h5>
+                    <p class="text-muted">Vous n'avez pas encore envoyé de demande de mentorat.</p>
+                    <a href="{% url 'accueil_matching' %}" class="btn btn-primary-custom mt-3">
+                        <i class="bi bi-search me-2"></i>Trouver un mentor
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

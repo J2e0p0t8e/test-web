@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Changer mon email - IFRI MentorLink{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                <div class="text-center mb-4">
+                    <div class="bg-info-subtle rounded-circle mx-auto d-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="bi bi-envelope-fill text-info" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h3 class="fw-bold text-dark mb-2">Changer mon email</h3>
+                    <p class="text-muted small mb-0">Un code de confirmation sera envoyé à votre nouvelle adresse</p>
+                </div>
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            <i class="bi bi-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% else %}info-circle{% endif %} me-2"></i>
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <form method="post" id="changeEmailForm">
+                    {% csrf_token %}
+                    
+                    <!-- Email actuel (lecture seule) -->
+                    <div class="mb-3">
+                        <label for="current_email" class="form-label fw-semibold">
+                            <i class="bi bi-envelope me-1"></i>Email actuel
+                        </label>
+                        <input type="email" class="form-control bg-light" id="current_email" value="{{ user.email }}" readonly>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Nouveau email -->
+                    <div class="mb-3">
+                        <label for="new_email" class="form-label fw-semibold">
+                            <i class="bi bi-envelope-at me-1"></i>Nouvel email
+                        </label>
+                        <input type="email" class="form-control" id="new_email" name="new_email" required>
+                        <small class="text-muted">Un code de confirmation sera envoyé à cette adresse</small>
+                    </div>
+
+                    <!-- Confirmation nouveau email -->
+                    <div class="mb-4">
+                        <label for="confirm_email" class="form-label fw-semibold">
+                            <i class="bi bi-shield-check me-1"></i>Confirmer le nouvel email
+                        </label>
+                        <input type="email" class="form-control" id="confirm_email" name="confirm_email" required>
+                        <small id="email-match-message" class="text-muted"></small>
+                    </div>
+
+                    <!-- Boutons d'action -->
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-info" id="submitBtn">
+                            <i class="bi bi-send me-1"></i>Envoyer le code de confirmation
+                        </button>
+                        <a href="{% url 'profil' user.id %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-1"></i>Retour au profil
+                        </a>
+                    </div>
+                </form>
+
+                <!-- Informations importantes -->
+                <div class="alert alert-info mt-4 mb-0">
+                    <h6 class="fw-bold mb-2">
+                        <i class="bi bi-info-circle me-1"></i>Important :
+                    </h6>
+                    <ul class="small mb-0 ps-3">
+                        <li>Vous recevrez un code à 6 chiffres sur votre nouvelle adresse email</li>
+                        <li>Le code expire dans 15 minutes</li>
+                        <li>Votre email actuel restera valide jusqu'à la validation du code</li>
+                        <li>Assurez-vous d'avoir accès à la nouvelle adresse email</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Check email match
+function checkEmailMatch() {
+    const email1 = document.getElementById('new_email').value;
+    const email2 = document.getElementById('confirm_email').value;
+    const matchMessage = document.getElementById('email-match-message');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    if (email2.length > 0) {
+        if (email1 === email2) {
+            matchMessage.textContent = '✓ Les emails correspondent';
+            matchMessage.className = 'text-success small';
+            submitBtn.disabled = false;
+        } else {
+            matchMessage.textContent = '✗ Les emails ne correspondent pas';
+            matchMessage.className = 'text-danger small';
+            submitBtn.disabled = true;
+        }
+    } else {
+        matchMessage.textContent = '';
+        submitBtn.disabled = false;
+    }
+}
+
+document.getElementById('new_email').addEventListener('input', checkEmailMatch);
+document.getElementById('confirm_email').addEventListener('input', checkEmailMatch);
+
+// Form validation
+document.getElementById('changeEmailForm').addEventListener('submit', function(e) {
+    const email1 = document.getElementById('new_email').value;
+    const email2 = document.getElementById('confirm_email').value;
+    const currentEmail = document.getElementById('current_email').value;
+    
+    if (email1 !== email2) {
+        e.preventDefault();
+        alert('Les emails ne correspondent pas !');
+        return false;
+    }
+    
+    if (email1 === currentEmail) {
+        e.preventDefault();
+        alert('Le nouvel email doit être différent de l\'email actuel !');
+        return false;
+    }
+    
+    // Email validation regex
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email1)) {
+        e.preventDefault();
+        alert('Veuillez entrer une adresse email valide !');
+        return false;
+    }
+});
+</script>
+{% endblock %}

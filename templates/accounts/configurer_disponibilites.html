@@ -1,0 +1,122 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuration des disponibilités - IFRI MentorLink</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css">
+    
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+
+    <style>
+        /* Style identique à la page de connexion */
+        .auth-wrapper {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 0;
+            background: #ffffff;
+        }
+        .auth-card {
+            background: #ffffff;
+            border: 1px solid #edf2f7;
+            border-radius: 16px;
+            box-shadow: 0 15px 35px rgba(12, 26, 48, 0.04);
+            padding: 40px;
+            width: 100%;
+            max-width: 700px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="auth-wrapper">
+            <div class="auth-card">
+                        <div class="text-center mb-4">
+                            <div class="bg-primary-subtle rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
+                                 style="width: 60px; height: 60px;">
+                                <i class="bi bi-calendar-check-fill text-primary" style="font-size: 1.8rem;"></i>
+                            </div>
+                            <h3 class="fw-bold text-dark">Vos disponibilités</h3>
+                            <p class="text-muted small">Étape 3/3 - Quand êtes-vous disponible ?</p>
+                            <div class="progress" style="height: 8px;">
+                                <div class="progress-bar bg-primary" role="progressbar" style="width: 100%"></div>
+                            </div>
+                        </div>
+
+                        {% if messages %}
+                            {% for message in messages %}
+                                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+
+                        <form method="POST">
+                            {% csrf_token %}
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.jour.id_for_label }}" class="form-label fw-semibold small">Jour</label>
+                                <select name="jour" id="{{ form.jour.id_for_label }}" class="form-select" required>
+                                    <option value="">Sélectionnez un jour</option>
+                                    <option value="lundi">Lundi</option>
+                                    <option value="mardi">Mardi</option>
+                                    <option value="mercredi">Mercredi</option>
+                                    <option value="jeudi">Jeudi</option>
+                                    <option value="vendredi">Vendredi</option>
+                                    <option value="samedi">Samedi</option>
+                                    <option value="dimanche">Dimanche</option>
+                                </select>
+                                {% if form.jour.errors %}
+                                    <div class="text-danger small">{{ form.jour.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.heure_debut.id_for_label }}" class="form-label fw-semibold small">Heure de début</label>
+                                    <input type="time" name="heure_debut" id="{{ form.heure_debut.id_for_label }}" class="form-control" required>
+                                    {% if form.heure_debut.errors %}
+                                        <div class="text-danger small">{{ form.heure_debut.errors }}</div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.heure_fin.id_for_label }}" class="form-label fw-semibold small">Heure de fin</label>
+                                    <input type="time" name="heure_fin" id="{{ form.heure_fin.id_for_label }}" class="form-control" required>
+                                    {% if form.heure_fin.errors %}
+                                        <div class="text-danger small">{{ form.heure_fin.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="alert alert-info mb-4">
+                                <i class="bi bi-info-circle me-2"></i>
+                                <small>Vous pouvez ajouter plusieurs créneaux horaires</small>
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" name="ajouter_autre" class="btn btn-outline-primary py-2.5 fw-bold">
+                                    <i class="bi bi-plus-circle me-2"></i>Ajouter un autre créneau
+                                </button>
+                                <button type="submit" class="btn btn-primary-custom py-2.5 fw-bold">
+                                    <i class="bi bi-check-circle me-2"></i>Terminer la configuration
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

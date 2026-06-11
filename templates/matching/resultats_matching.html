@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Résultats du Matching - IFRI MentorLink{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex flex-md-row flex-column justify-content-between align-items-md-center gap-3 mb-5">
+        <div>
+            <a href="{% url 'accueil_matching' %}" class="text-decoration-none small fw-bold text-muted mb-2 d-inline-block">
+                <i class="bi bi-chevron-left"></i> Relancer une recherche
+            </a>
+            <h3 class="fw-bold text-dark m-0">
+                {% if competence %}
+                    Mentors recommandés pour {{ competence.nom }}
+                {% else %}
+                    Profils recommandés pour vous
+                {% endif %}
+            </h3>
+            {% if competence %}
+                <p class="text-muted small mb-0">Basé sur votre besoin en : <span class="fw-bold text-primary">{{ competence.nom }}</span></p>
+            {% endif %}
+        </div>
+        <div>
+            <span class="badge bg-dark px-3 py-2 rounded-3 small fw-semibold">
+                <i class="bi bi-people me-2"></i>{{ resultats|length }} profil{{ resultats|length|pluralize }} trouvé{{ resultats|length|pluralize }}
+            </span>
+        </div>
+    </div>
+
+    {% if resultats %}
+        <div class="row g-4">
+            {% for match in resultats %}
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 hover-lift">
+                        <div class="row align-items-center g-4">
+                            <div class="col-md-4 d-flex align-items-center gap-3">
+                                {% if match.utilisateur.photo_profil %}
+                                    <img src="{{ match.utilisateur.photo_profil.url }}" alt="{{ match.utilisateur.prenom }}" 
+                                         class="rounded-circle border" style="width: 70px; height: 70px; object-fit: cover;">
+                                {% else %}
+                                    <div class="bg-primary-subtle text-primary rounded-circle d-flex align-items-center justify-content-center border" 
+                                         style="width: 70px; height: 70px; font-weight: 700;">
+                                        {{ match.utilisateur.prenom.0 }}{{ match.utilisateur.nom.0 }}
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <h5 class="fw-bold text-dark mb-1">{{ match.utilisateur.prenom }} {{ match.utilisateur.nom }}</h5>
+                                    <span class="badge bg-light text-primary border small">
+                                        {{ match.utilisateur.get_filiere_display|default:"N/A" }} • {{ match.utilisateur.get_niveau_display|default:"N/A" }}
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4 text-center">
+                                <div class="d-flex flex-wrap gap-1 justify-content-center">
+                                    {% for comp in match.utilisateur.competences.all %}
+                                        {% if type_recherche == 'mentore' %}
+                                            {# Si on cherche un mentoré, afficher ses LACUNES (points faibles) #}
+                                            {% if comp.type_competence == 'lacune' %}
+                                                <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-2 py-1 small">
+                                                    <i class="bi bi-exclamation-circle me-1"></i>{{ comp.competence.nom }}
+                                                </span>
+                                            {% endif %}
+                                        {% else %}
+                                            {# Si on cherche un mentor, afficher ses FORCES #}
+                                            {% if comp.type_competence == 'force' %}
+                                                <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 small">
+                                                    <i class="bi bi-check-circle me-1"></i>{{ comp.competence.nom }}
+                                                </span>
+                                            {% endif %}
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4 text-md-end text-center">
+                                <div class="mb-2">
+                                    <span class="badge bg-success-subtle text-success border border-success px-3 py-2 rounded-pill fw-bold">
+                                        <i class="bi bi-lightning-charge-fill me-1"></i>{{ match.score|floatformat:0 }}%
+                                    </span>
+                                </div>
+                                <div class="d-flex gap-2 justify-content-md-end justify-content-center">
+                                    <a href="{% url 'voir_profil_autre' match.utilisateur.id %}" class="btn btn-outline-primary btn-sm">
+                                        <i class="bi bi-person me-1"></i>Profil
+                                    </a>
+                                    {% if match.relation_existe %}
+                                        <!-- Relation déjà acceptée -> Bouton message -->
+                                        <a href="{% url 'voir_conversation' match.conversation_id %}" class="btn btn-success btn-sm">
+                                            <i class="bi bi-chat-dots me-1"></i>Envoyer un message
+                                        </a>
+                                    {% else %}
+                                        <!-- Pas de relation -> Bouton invitation -->
+                                        {% if competence %}
+                                            <a href="{% url 'envoyer_invitation_competence' match.utilisateur.id competence.id %}" class="btn btn-primary-custom btn-sm">
+                                                <i class="bi bi-send me-1"></i>Envoyer invitation
+                                            </a>
+                                        {% else %}
+                                            <a href="{% url 'envoyer_invitation' match.utilisateur.id %}" class="btn btn-primary-custom btn-sm">
+                                                <i class="bi bi-send me-1"></i>Envoyer invitation
+                                            </a>
+                                        {% endif %}
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-search text-muted" style="font-size: 4rem;"></i>
+            <h4 class="fw-bold text-dark mt-3">Aucun résultat trouvé</h4>
+            <p class="text-muted">Essayez de modifier vos critères de recherche ou complétez votre profil.</p>
+            <a href="{% url 'accueil_matching' %}" class="btn btn-primary-custom mt-3">
+                <i class="bi bi-arrow-left me-2"></i>Nouvelle recherche
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.hover-lift {
+    transition: all 0.3s ease;
+}
+.hover-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.1) !important;
+}
+</style>
+{% endblock %}

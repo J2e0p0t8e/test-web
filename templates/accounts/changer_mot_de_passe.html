@@ -1,0 +1,206 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Changer mon mot de passe - IFRI MentorLink{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                <div class="text-center mb-4">
+                    <div class="bg-primary-subtle rounded-circle mx-auto d-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="bi bi-key-fill text-primary" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h3 class="fw-bold text-dark mb-2">Changer mon mot de passe</h3>
+                    <p class="text-muted small mb-0">Pour votre sécurité, veuillez entrer votre ancien mot de passe</p>
+                </div>
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            <i class="bi bi-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% else %}info-circle{% endif %} me-2"></i>
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <form method="post" id="changePasswordForm">
+                    {% csrf_token %}
+                    
+                    <!-- Ancien mot de passe -->
+                    <div class="mb-3">
+                        <label for="old_password" class="form-label fw-semibold">
+                            <i class="bi bi-lock me-1"></i>Ancien mot de passe
+                        </label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="old_password" name="old_password" required>
+                            <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('old_password')">
+                                <i class="bi bi-eye" id="old_password_icon"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Nouveau mot de passe -->
+                    <div class="mb-3">
+                        <label for="new_password1" class="form-label fw-semibold">
+                            <i class="bi bi-key me-1"></i>Nouveau mot de passe
+                        </label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="new_password1" name="new_password1" required minlength="8">
+                            <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('new_password1')">
+                                <i class="bi bi-eye" id="new_password1_icon"></i>
+                            </button>
+                        </div>
+                        <small class="text-muted">Minimum 8 caractères</small>
+                        
+                        <!-- Indicateur de force du mot de passe -->
+                        <div class="mt-2">
+                            <div class="progress" style="height: 5px;">
+                                <div id="password-strength-bar" class="progress-bar" role="progressbar" style="width: 0%"></div>
+                            </div>
+                            <small id="password-strength-text" class="text-muted"></small>
+                        </div>
+                    </div>
+
+                    <!-- Confirmation nouveau mot de passe -->
+                    <div class="mb-4">
+                        <label for="new_password2" class="form-label fw-semibold">
+                            <i class="bi bi-shield-check me-1"></i>Confirmer le nouveau mot de passe
+                        </label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="new_password2" name="new_password2" required minlength="8">
+                            <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('new_password2')">
+                                <i class="bi bi-eye" id="new_password2_icon"></i>
+                            </button>
+                        </div>
+                        <small id="password-match-message" class="text-muted"></small>
+                    </div>
+
+                    <!-- Boutons d'action -->
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary" id="submitBtn">
+                            <i class="bi bi-check-circle me-1"></i>Changer mon mot de passe
+                        </button>
+                        <a href="{% url 'profil' user.id %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-1"></i>Retour au profil
+                        </a>
+                    </div>
+                </form>
+
+                <!-- Conseils de sécurité -->
+                <div class="alert alert-info mt-4 mb-0">
+                    <h6 class="fw-bold mb-2">
+                        <i class="bi bi-shield-lock me-1"></i>Conseils pour un mot de passe sécurisé :
+                    </h6>
+                    <ul class="small mb-0 ps-3">
+                        <li>Utilisez au moins 8 caractères</li>
+                        <li>Mélangez majuscules, minuscules, chiffres et symboles</li>
+                        <li>Évitez les mots du dictionnaire</li>
+                        <li>N'utilisez pas d'informations personnelles</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Toggle password visibility
+function togglePassword(fieldId) {
+    const field = document.getElementById(fieldId);
+    const icon = document.getElementById(fieldId + '_icon');
+    
+    if (field.type === 'password') {
+        field.type = 'text';
+        icon.classList.remove('bi-eye');
+        icon.classList.add('bi-eye-slash');
+    } else {
+        field.type = 'password';
+        icon.classList.remove('bi-eye-slash');
+        icon.classList.add('bi-eye');
+    }
+}
+
+// Password strength indicator
+document.getElementById('new_password1').addEventListener('input', function() {
+    const password = this.value;
+    const strengthBar = document.getElementById('password-strength-bar');
+    const strengthText = document.getElementById('password-strength-text');
+    
+    let strength = 0;
+    if (password.length >= 8) strength++;
+    if (password.match(/[a-z]/) && password.match(/[A-Z]/)) strength++;
+    if (password.match(/[0-9]/)) strength++;
+    if (password.match(/[^a-zA-Z0-9]/)) strength++;
+    
+    const percentage = (strength / 4) * 100;
+    strengthBar.style.width = percentage + '%';
+    
+    if (strength === 0) {
+        strengthBar.className = 'progress-bar bg-danger';
+        strengthText.textContent = '';
+    } else if (strength <= 2) {
+        strengthBar.className = 'progress-bar bg-danger';
+        strengthText.textContent = 'Faible';
+        strengthText.className = 'text-danger small';
+    } else if (strength === 3) {
+        strengthBar.className = 'progress-bar bg-warning';
+        strengthText.textContent = 'Moyen';
+        strengthText.className = 'text-warning small';
+    } else {
+        strengthBar.className = 'progress-bar bg-success';
+        strengthText.textContent = 'Fort';
+        strengthText.className = 'text-success small';
+    }
+    
+    checkPasswordMatch();
+});
+
+// Check password match
+function checkPasswordMatch() {
+    const password1 = document.getElementById('new_password1').value;
+    const password2 = document.getElementById('new_password2').value;
+    const matchMessage = document.getElementById('password-match-message');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    if (password2.length > 0) {
+        if (password1 === password2) {
+            matchMessage.textContent = '✓ Les mots de passe correspondent';
+            matchMessage.className = 'text-success small';
+            submitBtn.disabled = false;
+        } else {
+            matchMessage.textContent = '✗ Les mots de passe ne correspondent pas';
+            matchMessage.className = 'text-danger small';
+            submitBtn.disabled = true;
+        }
+    } else {
+        matchMessage.textContent = '';
+        submitBtn.disabled = false;
+    }
+}
+
+document.getElementById('new_password2').addEventListener('input', checkPasswordMatch);
+
+// Form validation
+document.getElementById('changePasswordForm').addEventListener('submit', function(e) {
+    const password1 = document.getElementById('new_password1').value;
+    const password2 = document.getElementById('new_password2').value;
+    
+    if (password1 !== password2) {
+        e.preventDefault();
+        alert('Les mots de passe ne correspondent pas !');
+        return false;
+    }
+    
+    if (password1.length < 8) {
+        e.preventDefault();
+        alert('Le mot de passe doit contenir au moins 8 caractères !');
+        return false;
+    }
+});
+</script>
+{% endblock %}

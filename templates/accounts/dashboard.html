@@ -1,0 +1,218 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - IFRI MentorLink{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- En-tête avec salutation -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold">Bienvenue, {{ user.prenom }} ! 👋</h2>
+            <p class="text-muted">Voici votre tableau de bord personnalisé</p>
+        </div>
+    </div>
+
+    <!-- Statistiques personnelles -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center p-3">
+                    <div class="display-4 fw-bold text-success mb-2">{{ offres_aide }}</div>
+                    <p class="text-muted small mb-0">Offres d'aide publiées</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center p-3">
+                    <div class="display-4 fw-bold text-danger mb-2">{{ demandes_aide }}</div>
+                    <p class="text-muted small mb-0">Demandes d'aide publiées</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center p-3">
+                    <div class="display-4 fw-bold text-primary mb-2">{{ relations_mentor }}</div>
+                    <p class="text-muted small mb-0">Mentorés actifs</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center p-3">
+                    <div class="display-4 fw-bold text-info mb-2">{{ relations_mentore }}</div>
+                    <p class="text-muted small mb-0">Mentors actifs</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Deuxième ligne de statistiques -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4 col-sm-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center p-3">
+                    <div class="display-4 fw-bold text-secondary mb-2">{{ conversations_actives }}</div>
+                    <p class="text-muted small mb-0">Conversations actives</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 col-sm-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center p-3">
+                    <div class="display-4 fw-bold text-warning mb-2">{{ temoignages_recus }}</div>
+                    <p class="text-muted small mb-0">Témoignages reçus</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 col-sm-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center p-3">
+                    <div class="display-4 fw-bold text-muted mb-2">{{ invitations_recues }}</div>
+                    <p class="text-muted small mb-0">Invitations reçues</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications d'invitations -->
+    {% if invitations_recues > 0 or invitations_envoyees > 0 %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="alert alert-warning border-0 d-flex align-items-center">
+                <i class="bi bi-bell-fill me-3" style="font-size: 1.5rem;"></i>
+                <div>
+                    <strong>Notifications :</strong>
+                    {% if invitations_recues > 0 %}
+                        Vous avez <strong>{{ invitations_recues }}</strong> invitation(s) en attente.
+                    {% endif %}
+                    {% if invitations_envoyees > 0 %}
+                        Vous avez envoyé <strong>{{ invitations_envoyees }}</strong> invitation(s) en attente de réponse.
+                    {% endif %}
+                    <a href="{% url 'mes_invitations' %}" class="alert-link ms-2">Voir les invitations →</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Actions rapides -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100 hover-lift">
+                <div class="card-body text-center p-4">
+                    <div class="mb-3">
+                        <i class="bi bi-person-circle text-primary" style="font-size: 3rem;"></i>
+                    </div>
+                    <h5 class="fw-bold">Mon Profil</h5>
+                    <p class="text-muted small">Gérez vos informations personnelles</p>
+                    <a href="{% url 'voir_profil' %}" class="btn btn-outline-primary btn-sm">Voir mon profil</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100 hover-lift">
+                <div class="card-body text-center p-4">
+                    <div class="mb-3">
+                        <i class="bi bi-people-fill text-success" style="font-size: 3rem;"></i>
+                    </div>
+                    <h5 class="fw-bold">Matching</h5>
+                    <p class="text-muted small">Trouvez votre mentor ou mentoré</p>
+                    <a href="{% url 'accueil_matching' %}" class="btn btn-outline-success btn-sm">Explorer</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100 hover-lift">
+                <div class="card-body text-center p-4">
+                    <div class="mb-3">
+                        <i class="bi bi-chat-dots-fill text-info" style="font-size: 3rem;"></i>
+                    </div>
+                    <h5 class="fw-bold">Messages</h5>
+                    <p class="text-muted small">Communiquez avec vos contacts</p>
+                    <a href="{% url 'liste_conversations' %}" class="btn btn-outline-info btn-sm">Messagerie</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Autres actions -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">
+                        <i class="bi bi-megaphone-fill text-danger me-2"></i>Offres/Demandes
+                    </h5>
+                    <p class="text-muted small mb-3">
+                        {% if mes_offres > 0 %}
+                            Vous avez <strong>{{ mes_offres }}</strong> offre(s) active(s)
+                        {% else %}
+                            Publiez une offre ou demande d'aide
+                        {% endif %}
+                    </p>
+                    <a href="{% url 'liste_offres' %}" class="btn btn-outline-danger btn-sm me-2">Voir les offres</a>
+                    <a href="{% url 'creer_offre' %}" class="btn btn-danger btn-sm">Publier</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">
+                        <i class="bi bi-star-fill text-warning me-2"></i>Témoignages
+                    </h5>
+                    <p class="text-muted small mb-3">Partagez votre expérience avec la communauté</p>
+                    <a href="{% url 'liste_temoignages' %}" class="btn btn-outline-warning btn-sm me-2">Voir tous</a>
+                    <a href="{% url 'ajouter_temoignage' %}" class="btn btn-warning btn-sm">Ajouter</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">
+                        <i class="bi bi-envelope-fill text-primary me-2"></i>Invitations
+                    </h5>
+                    <p class="text-muted small mb-3">Gérez vos demandes de mentorat</p>
+                    <a href="{% url 'mes_invitations' %}" class="btn btn-primary btn-sm">
+                        Voir les invitations
+                        {% if invitations_recues > 0 %}
+                            <span class="badge bg-danger ms-1">{{ invitations_recues }}</span>
+                        {% endif %}
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Conseil du jour -->
+    <div class="row">
+        <div class="col-12">
+            <div class="alert alert-info border-0">
+                <h6 class="fw-bold mb-2">
+                    <i class="bi bi-lightbulb-fill me-2"></i>Conseil du jour
+                </h6>
+                <p class="mb-0 small">
+                    Pour maximiser vos chances de trouver le mentor idéal, assurez-vous que votre profil est complet avec vos compétences et disponibilités à jour !
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.hover-lift {
+    transition: transform 0.2s ease-in-out;
+}
+.hover-lift:hover {
+    transform: translateY(-5px);
+}
+</style>
+{% endblock %}
