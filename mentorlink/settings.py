@@ -9,6 +9,7 @@ environ.Env.read_env(BASE_DIR / '.env')
 SECRET_KEY = env('SECRET_KEY', default='changez-moi-en-production')
 DEBUG = env.bool('DEBUG', default=True)
 ALLOWED_HOSTS = ['*']
+CSRF_TRUSTED_ORIGINS = ['https://ifrimentorlink.fly.dev']
 
 INSTALLED_APPS = [
     'django.contrib.admin',
